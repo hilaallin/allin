@@ -1,0 +1,215 @@
+<title>תחושת שייכות · הילה דז׳אלצקי</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Suez+One&display=swap">
+<style>
+/* Layout: one calm worksheet column — tabs, five sliders, live radar, actions, summary. Palette from the ALL IN logo. */
+:root{
+  --bg:#EAF1FA; --surface:#FFFFFF; --ink:#24183F; --muted:#625677; --line:#E2D8EE; --soft:#EFE7F7;
+  --navy:#3B2466; --accent:#6A44A0; --lilac:#B494C8; --sky:#8FB8DA; --on-accent:#FFFFFF;
+  --font-display:"Suez One","Assistant",Georgia,serif; --font-body:"Assistant","Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1A33; --surface:#211838; --ink:#F1ECFA; --muted:#B9ADD0; --line:#3A2D5C; --soft:#1B1431;
+  --navy:#E1D3F5; --accent:#C3A3EC; --lilac:#C9A9DD; --sky:#9CC3E3; --on-accent:#16102A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1A33; --surface:#211838; --ink:#F1ECFA; --muted:#B9ADD0; --line:#3A2D5C; --soft:#1B1431;
+  --navy:#E1D3F5; --accent:#C3A3EC; --lilac:#C9A9DD; --sky:#9CC3E3; --on-accent:#16102A; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16.5px;line-height:1.42;direction:rtl;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 40px}
+.wrap{max-width:760px;margin-inline:auto;display:grid;gap:16px}
+header{display:grid;gap:2px}
+.eyebrow{font-weight:800;color:var(--accent);font-size:.95rem;letter-spacing:.04em}
+.eyebrow::before{content:"";display:inline-block;width:30px;height:3px;border-radius:2px;background:var(--lilac);margin-inline-end:10px;vertical-align:middle}
+h1{font-family:var(--font-display);font-weight:400;font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.15;margin:0;color:var(--navy);text-wrap:balance}
+.lead{color:var(--muted);margin:0;max-width:62ch}
+.byline{font-weight:800;color:var(--ink);font-size:1.05rem;margin:0}
+.intro{display:grid;gap:7px}
+.intro h2{font-family:var(--font-display);font-weight:400;font-size:1.35rem;margin:0;color:var(--navy)}
+.intro p{margin:0;max-width:66ch}
+.model{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:4px}
+.model div{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 11px;min-width:0;display:grid;gap:2px}
+.model b{display:block;color:var(--accent)}
+.model span{color:var(--muted);font-size:.9rem}
+.model i{font-style:normal;font-size:.88rem;color:var(--ink)}
+.model i::before{content:"למשל: ";font-weight:800;color:var(--accent)}
+.howto{margin:0;font-weight:700}
+.dim .hint{color:var(--muted);font-size:.88rem;margin:0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 16px;border-radius:999px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.tabs button:focus-visible,.dim input:focus-visible,.btn:focus-visible,textarea:focus-visible{outline:3px solid var(--lilac);outline-offset:2px}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:11px;min-width:0}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem}
+.dim{display:grid;gap:4px}
+.dim .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.dim label{font-weight:800}
+.dim output{font-variant-numeric:tabular-nums;font-weight:800;color:var(--accent);min-width:1.5em;text-align:center}
+.dim input[type=range]{width:100%;accent-color:var(--accent);direction:ltr}
+.dim textarea{font:inherit;font-size:.95rem;width:100%;min-height:42px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);color:var(--ink)}
+.dim textarea::placeholder{color:var(--muted)}
+.chart svg{width:100%;height:auto;max-width:100%;display:block}
+.sum{display:grid;gap:8px}
+.sum h2{font-family:var(--font-display);font-weight:400;font-size:1.3rem;margin:0;color:var(--navy)}
+.sum p{margin:0}
+.pill{display:inline-block;padding:2px 12px;border-radius:999px;font-weight:800;font-size:.92rem;background:var(--soft);border:1px solid var(--line)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:inherit;font-weight:800;border-radius:999px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.solid{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent)}
+.btn.line{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.note{color:var(--muted);font-size:.9rem;margin:0}
+footer{color:var(--muted);font-size:.9rem;text-align:center}
+footer a{color:var(--accent)}
+#copied{color:var(--accent);font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>תחושת שייכות</h1>
+    <p class="byline">הילה דז׳אלצקי · יועצת ארגונית ומלווה מנהלים ומנהלות</p>
+      </header>
+
+  <section class="panel intro" aria-label="מהי שייכות">
+    <h2>מהי שייכות?</h2>
+    <p>לפי אלפרד אדלר, הצורך בשייכות הוא מטרת העל של כולנו: להרגיש שאני חלק, שיש לי מקום, ושאני מחובר/ת. זו תחושה סובייקטיבית, על רצף, והיא ניתנת להשפעה ולשינוי.</p>
+    <p><b>מודל מ.ש.ה. צ.מ</b> מפרק אותה לחמישה פלחים:</p>
+    <div class="model">
+      <div><b>משמעות אישית</b><span>רואים את הייחודיות ואת החוזקות</span><i>לשאול עובד/ת "במה את/ה הכי טוב/ה?", ולתת משימה שמתאימה לחוזקה הזו</i></div>
+      <div><b>שוויון ערך</b><span>שווים, מוערכים, יש הדדיות</span><i>בישיבת צוות, לשמוע את כולם, גם את השקטים, לפני שאת/ה אומר/ת את דעתך</i></div>
+      <div><b>התייחסות אישית</b><span>מקשיבים ומתייחסים, בלי זרות וניכור</span><i>שיחה אישית קבועה של רבע שעה, ולזכור פרט אישי, כמו אירוע משפחתי</i></div>
+      <div><b>צמיחה והתפתחות</b><span>סיפוק, למידה, בלי תקיעות</span><i>לקבוע עם כל עובד/ת יעד למידה אחד לרבעון</i></div>
+      <div><b>מועילות ותרומה</b><span>תורמים, מועילים ומשפיעים</span><i>לספר לעובד/ת איך העבודה שלו/ה השפיעה על לקוח או על הצוות</i></div>
+    </div>
+    <p class="howto">איך ממלאים: בחרו על מי ← דרגו כל פלח מ-0 עד 10 ← כתבו פעולה אחת.</p>
+  </section>
+
+  <div class="tabs" role="group" aria-label="על מי ממלאים">
+    <button type="button" id="t-self" data-k="self" aria-pressed="true">השייכות שלי</button>
+    <button type="button" id="t-emp" data-k="emp" aria-pressed="false">השייכות של עובד/ת</button>
+    <button type="button" id="t-team" data-k="team" aria-pressed="false">השייכות בצוות</button>
+  </div>
+
+  <div class="grid">
+    <section class="panel" aria-label="דירוג">
+      <div class="scale"><span>0 · לא מרגיש/ה שייכ/ת כלל</span><span>10 · מרגיש/ה מאוד שייכ/ת</span></div>
+      <div id="dims"></div>
+    </section>
+    <div style="display:grid;gap:16px;min-width:0">
+      <section class="panel chart" aria-label="המפה">
+        <svg id="radar" viewBox="0 0 360 330" role="img" aria-label="מפת השייכות"></svg>
+      </section>
+      <section class="panel sum" aria-live="polite">
+        <h2 id="s-title">התמונה שלך</h2>
+        <p id="s-high"></p>
+        <p id="s-low"></p>
+        <div class="actions">
+          <button type="button" class="btn line" id="copy">העתקת הסיכום</button>
+          <span id="copied" hidden>הועתק</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel" style="gap:10px">
+    <p style="margin:0;font-weight:800">רוצה לחשוב על זה יחד?</p>
+    <p class="note">אפשר לשלוח לי את הסיכום, ולדבר על הצעד הבא.</p>
+    <div class="actions">
+      <a class="btn solid" id="wa" href="https://api.whatsapp.com/send?phone=972522802055" target="_blank" rel="noopener noreferrer">לכתוב לי בווטסאפ</a>
+      <a class="btn line" href="https://hilaallin.github.io/allin/" target="_blank" rel="noopener noreferrer">לאתר שלי</a>
+    </div>
+    <p class="note">הדירוגים נשארים אצלך בדפדפן בלבד. אף אחד לא רואה אותם.</p>
+  </section>
+
+  <footer>הילה דז׳אלצקי · <bdi dir="ltr">ALL-IN</bdi> · יועצת ארגונית ומלווה מנהלים ומנהלות</footer>
+</div>
+
+<script>
+(function(){
+  var DIMS=["משמעות אישית","שוויון ערך","התייחסות אישית","צמיחה והתפתחות","מועילות ותרומה"];
+  var HINTS=["רואים את הייחודיות ואת החוזקות","שווים, מוערכים, יש הדדיות","מקשיבים ומתייחסים, בלי ניכור","סיפוק, למידה והתפתחות","תורמים, מועילים ומשפיעים"];
+  var MODES={
+    self:{title:"התמונה שלך",who:"שלי",lead:"השייכות שלי"},
+    emp:{title:"התמונה של העובד/ת",who:"של העובד/ת",lead:"השייכות של עובד/ת"},
+    team:{title:"התמונה של הצוות",who:"בצוות",lead:"השייכות בצוות"}
+  };
+  // example starting values so the page opens filled in; the viewer changes them
+  var state={self:{v:[8,6,7,4,9],a:["","","","",""]},emp:{v:[5,5,5,5,5],a:["","","","",""]},team:{v:[5,5,5,5,5],a:["","","","",""]}};
+  try{var saved=JSON.parse(localStorage.getItem("belonging10")||"null");if(saved&&saved.self)state=saved}catch(e){}
+  var mode="self";
+  var box=document.getElementById("dims");
+  DIMS.forEach(function(n,i){
+    var d=document.createElement("div");d.className="dim";
+    d.innerHTML='<div class="row"><label for="r'+i+'"></label><output id="o'+i+'" for="r'+i+'"></output></div>'+
+      '<input type="range" id="r'+i+'" min="0" max="10" step="1">'+
+      '<textarea id="a'+i+'" rows="1" placeholder="פעולה להגברת תחושת השייכות"></textarea>';
+    d.querySelector("label").textContent=n;
+    box.appendChild(d);
+    d.querySelector("input").addEventListener("input",function(e){state[mode].v[i]=+e.target.value;render()});
+    d.querySelector("textarea").addEventListener("input",function(e){state[mode].a[i]=e.target.value;save();summary()});
+  });
+  document.querySelectorAll(".tabs button").forEach(function(b){
+    b.addEventListener("click",function(){
+      mode=b.dataset.k;
+      document.querySelectorAll(".tabs button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+      fill();render();
+    });
+  });
+  function save(){try{localStorage.setItem("belonging10",JSON.stringify(state))}catch(e){}}
+  function fill(){DIMS.forEach(function(n,i){document.getElementById("r"+i).value=state[mode].v[i];document.getElementById("a"+i).value=state[mode].a[i]})}
+  function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+  function radar(){
+    var svg=document.getElementById("radar"),cx=180,cy=168,R=118,ns="http://www.w3.org/2000/svg",h="";
+    var ang=function(i){return -Math.PI/2+i*2*Math.PI/5};
+    var pt=function(i,r){return [cx+r*Math.cos(ang(i)),cy+r*Math.sin(ang(i))]};
+    [2.5,5,7.5,10].forEach(function(l){
+      var p=DIMS.map(function(_,i){return pt(i,R*l/10).join(",")}).join(" ");
+      h+='<polygon points="'+p+'" fill="none" stroke="'+css("--line")+'" stroke-width="1"/>';
+    });
+    DIMS.forEach(function(n,i){var e=pt(i,R);h+='<line x1="'+cx+'" y1="'+cy+'" x2="'+e[0]+'" y2="'+e[1]+'" stroke="'+css("--line")+'"/>'});
+    var v=state[mode].v,p=v.map(function(x,i){return pt(i,R*x/10).join(",")}).join(" ");
+    h+='<polygon points="'+p+'" fill="'+css("--lilac")+'" fill-opacity=".35" stroke="'+css("--accent")+'" stroke-width="2.5"/>';
+    v.forEach(function(x,i){var q=pt(i,R*x/10);h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="5" fill="'+css("--accent")+'"/>'});
+    svg.innerHTML=h;
+    DIMS.forEach(function(n,i){
+      var q=pt(i,R+26),t=document.createElementNS(ns,"text");
+      t.setAttribute("x",q[0]);t.setAttribute("y",q[1]+5);t.setAttribute("text-anchor","middle");
+      t.setAttribute("font-size","14");t.setAttribute("font-weight","800");t.setAttribute("fill",css("--ink"));
+      t.setAttribute("font-family","Assistant, Arial, sans-serif");t.textContent=n+" · "+v[i];svg.appendChild(t);
+    });
+  }
+  function summary(){
+    var v=state[mode].v,m=MODES[mode];
+    var hi=Math.max.apply(null,v),lo=Math.min.apply(null,v);
+    var his=DIMS.filter(function(_,i){return v[i]===hi}),los=DIMS.filter(function(_,i){return v[i]===lo});
+    document.getElementById("s-title").textContent=m.title;
+    var H=document.getElementById("s-high"),L=document.getElementById("s-low");
+    H.textContent="";L.textContent="";
+    H.append("החוזק: ");var p1=document.createElement("span");p1.className="pill";p1.textContent=his.join(", ")+" ("+hi+")";H.append(p1);
+    if(hi===lo){L.textContent="כל הפרמטרים באותה רמה.";return}
+    L.append("כאן יש הכי הרבה מקום לצמוח: ");var p2=document.createElement("span");p2.className="pill";p2.textContent=los.join(", ")+" ("+lo+")";L.append(p2);
+  }
+  function text(){
+    var v=state[mode].v,a=state[mode].a,m=MODES[mode];
+    var lines=["תחושת שייכות · "+m.lead];
+    DIMS.forEach(function(n,i){lines.push(n+": "+v[i]+"/10"+(a[i]?" · "+a[i]:""))});
+    return lines.join("\n");
+  }
+  function render(){
+    DIMS.forEach(function(n,i){document.getElementById("o"+i).textContent=state[mode].v[i]});
+    radar();summary();save();
+    document.getElementById("wa").href="https://api.whatsapp.com/send?phone=972522802055&text="+encodeURIComponent("היי הילה, מילאתי את כלי תחושת השייכות 🙂\n\n"+text());
+  }
+  document.getElementById("copy").addEventListener("click",function(){
+    var t=text(),c=document.getElementById("copied");
+    var done=function(){c.hidden=false;setTimeout(function(){c.hidden=true},1800)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallback(t);done()})}else{fallback(t);done()}
+  });
+  function fallback(t){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove()}
+  if(window.matchMedia)window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",radar);
+  fill();render();
+})();
+</script>
