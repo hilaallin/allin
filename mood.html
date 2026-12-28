@@ -116,14 +116,21 @@ details.pick .chip{min-height:34px;padding:4px 9px;font-size:.88rem}
   var KEYS=["ev","th","em","be","bo"];
   var BANK=["עצב","פחד","בדידות","מרמור","נחיתות","אכזבה","דאגה","דכדוך","לחץ","דחייה","גועל","צער","זעם","בהלה","ייאוש","אשמה","מבוכה","כעס","עצבות","תסכול","פאניקה","חרדה","חרטה","חוסר אונים","קנאה","שנאה","בושה"];
   var BODY=["סחרחורת","ראייה מטושטשת","יובש בפה","תחושת מחנק","דפיקות לב מואצות","לחץ וכאב בחזה","קהות חושים","בחילה / פרפרים בבטן","רעד בגפיים","הזעה","רגליים כבדות"];
-  var LS="mood-journal-v1", D={}, cur=today(), lastRow=0;
+  // list columns: words from a bank, each with its own intensity 0-100
+  var LISTS={em:{bank:BANK,bankName:"בנק רגשות",one:"רגש",other:"רגש אחר…",hint:'בוחרים רגש מ"בנק רגשות" שכאן למטה, או כותבים רגש אחר:'},
+             bo:{bank:BODY,bankName:"בנק תגובות גופניות",one:"תגובה",other:"תגובה אחרת…",hint:'בוחרים תגובה מ"בנק תגובות גופניות" שכאן למטה, או כותבים תגובה אחרת:'}};
+  var LS="mood-journal-v1", D={}, cur=today();
   try{var l=JSON.parse(localStorage.getItem(LS)||"null");if(l&&typeof l==="object")D=l}catch(e){}
-  Object.keys(D).forEach(function(k){(D[k]||[]).forEach(function(r){if(!Array.isArray(r.em)){var t=(r.em||"").trim(),n=r.n==null?null:Math.min(100,r.n*10);r.em=t?t.split(/\s*,\s*/).filter(Boolean).map(function(w){return {w:w,n:n==null?50:n}}):[];delete r.n}})});
+  function toList(v,n){if(Array.isArray(v))return v;var t=(v||"").trim();return t?t.split(/\s*,\s*/).filter(Boolean).map(function(w){return {w:w,n:n==null?50:n}}):[]}
+  Object.keys(D).forEach(function(k){(D[k]||[]).forEach(function(r){
+    if(!Array.isArray(r.em)){r.em=toList(r.em,r.n==null?null:Math.min(100,r.n*10));delete r.n}
+    if(!Array.isArray(r.bo))r.bo=toList(r.bo,null);
+  })});
   function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
   function fmt(s){var p=s.split("-");return (+p[2])+"."+(+p[1])+"."+p[0]}
-  function blank(){return {ev:"",th:"",em:[],be:"",bo:""}}
+  function blank(){return {ev:"",th:"",em:[],be:"",bo:[]}}
   function rows(){if(!D[cur])return [blank(),blank()];return D[cur]}
-  function empty(r){return !["ev","th","be","bo"].some(function(k){return (r[k]||"").trim()})&&!(r.em&&r.em.length)}
+  function empty(r){return !["ev","th","be"].some(function(k){return (r[k]||"").trim()})&&!(r.em&&r.em.length)&&!(r.bo&&r.bo.length)}
   function store(){
     var R=rows(); if(R.every(empty))delete D[cur]; else D[cur]=R;
     try{localStorage.setItem(LS,JSON.stringify(D));say("נשמר ✓")}catch(e){say("לא הצלחתי לשמור בדפדפן הזה")}
@@ -135,23 +142,22 @@ details.pick .chip{min-height:34px;padding:4px 9px;font-size:.88rem}
   var OPEN={};
   var tbl=document.getElementById("tbl");
   tbl.addEventListener("toggle",function(e){var d=e.target;if(d.matches&&d.matches("details.pick"))OPEN[d.dataset.p]=d.open},true);
+  function listCell(r,i,k,j){
+    var L=LISTS[k],h='<div class="cell"><span class="lab">'+esc(COLS[j])+'</span><div class="ems">';
+    if(!r[k].length)h+='<span class="empty">'+esc(L.hint)+'</span>';
+    r[k].forEach(function(x,q){h+='<div class="em"><b>'+esc(x.w)+'</b><input type="range" min="0" max="100" step="10" value="'+x.n+'" data-l="'+k+'" data-q="'+q+'" aria-label="עוצמת '+esc(x.w)+', שורה '+(i+1)+'"><output>'+x.n+'</output><button type="button" data-x="'+k+'" data-q="'+q+'" aria-label="הסרת '+esc(x.w)+'">×</button></div>'});
+    h+='<details class="pick"'+(OPEN[i+k]?" open":"")+' data-p="'+i+k+'"><summary>'+esc(L.bankName)+'</summary><div class="pk">'+L.bank.map(function(w){return '<button type="button" class="chip" data-pick="'+k+'" data-w="'+esc(w)+'">'+esc(w)+'</button>'}).join("")+'</div></details>';
+    h+='<div class="addem"><input id="a'+i+k+'" data-add="'+k+'" placeholder="'+esc(L.other)+'" aria-label="הוספת '+esc(L.one)+', שורה '+(i+1)+'"><button type="button" data-a="'+k+'">הוספה</button></div></div></div>';
+    return h;
+  }
   function render(){
     if(!D[cur])D[cur]=rows();
     var R=D[cur], h='<div class="tr head" aria-hidden="true">'+COLS.map(function(c){return "<div>"+esc(c)+"</div>"}).join("")+"<div></div></div>";
     R.forEach(function(r,i){
       h+='<div class="tr" data-r="'+i+'">';
       KEYS.forEach(function(k,j){
-        if(k==="em"){
-          h+='<div class="cell"><span class="lab">'+esc(COLS[j])+'</span><div class="ems">';
-          if(!r.em.length)h+='<span class="empty">בוחרים רגש מ"בנק רגשות" שכאן למטה, או כותבים רגש אחר:</span>';
-          r.em.forEach(function(x,q){h+='<div class="em"><b>'+esc(x.w)+'</b><input type="range" min="0" max="100" step="10" value="'+x.n+'" data-e="'+q+'" aria-label="עוצמת '+esc(x.w)+', שורה '+(i+1)+'"><output>'+x.n+'</output><button type="button" data-x="'+q+'" aria-label="הסרת '+esc(x.w)+'">×</button></div>'});
-          h+='<details class="pick"'+(OPEN[i+"em"]?" open":"")+' data-p="'+i+'em"><summary>בנק רגשות</summary><div class="pk">'+BANK.map(function(w){return '<button type="button" class="chip" data-pe="'+esc(w)+'">'+esc(w)+'</button>'}).join("")+'</div></details>';
-          h+='<div class="addem"><input id="a'+i+'" placeholder="רגש אחר…" aria-label="הוספת רגש, שורה '+(i+1)+'"><button type="button" data-a="1">הוספה</button></div></div></div>';
-        } else {
-          h+='<div class="cell"><label class="lab" for="c'+i+k+'">'+esc(COLS[j])+'</label><textarea id="c'+i+k+'" data-k="'+k+'" aria-label="'+esc(COLS[j])+', שורה '+(i+1)+'">'+esc(r[k]||"")+'</textarea>';
-          if(k==="bo")h+='<details class="pick"'+(OPEN[i+"bo"]?" open":"")+' data-p="'+i+'bo"><summary>בנק תגובות גופניות</summary><div class="pk">'+BODY.map(function(w){return '<button type="button" class="chip" data-pb="'+esc(w)+'">'+esc(w)+'</button>'}).join("")+'</div></details>';
-          h+='</div>';
-        }
+        if(LISTS[k])h+=listCell(r,i,k,j);
+        else h+='<div class="cell"><label class="lab" for="c'+i+k+'">'+esc(COLS[j])+'</label><textarea id="c'+i+k+'" data-k="'+k+'" aria-label="'+esc(COLS[j])+', שורה '+(i+1)+'">'+esc(r[k]||"")+'</textarea></div>';
       });
       h+='<button type="button" class="del" data-del="'+i+'" aria-label="מחיקת שורה '+(i+1)+'">×</button></div>';
     });
@@ -159,34 +165,34 @@ details.pick .chip{min-height:34px;padding:4px 9px;font-size:.88rem}
     if(R.every(empty))delete D[cur];
     document.getElementById("date").value=cur; hist(); wa();
   }
+  function addItem(i,k,w){var L=D[cur][i][k];if(!L.some(function(x){return x.w===w}))L.push({w:w,n:50})}
+  function rowOf(el){return +el.closest(".tr").dataset.r}
   tbl.addEventListener("input",function(e){
-    var t=e.target,tr=t.closest(".tr");if(!tr)return;var i=+tr.dataset.r;lastRow=i;
+    var t=e.target;if(!t.closest(".tr"))return;var i=rowOf(t);
     if(!D[cur])D[cur]=rows();
     if(t.dataset.k)D[cur][i][t.dataset.k]=t.value;
-    else if(t.dataset.e!=null){D[cur][i].em[+t.dataset.e].n=+t.value;t.nextElementSibling.textContent=t.value}
+    else if(t.dataset.l){D[cur][i][t.dataset.l][+t.dataset.q].n=+t.value;t.nextElementSibling.textContent=t.value}
     else return;
     store();
   });
-  tbl.addEventListener("focusin",function(e){var tr=e.target.closest(".tr");if(tr)lastRow=+tr.dataset.r});
   tbl.addEventListener("click",function(e){
-    var pe=e.target.closest("[data-pe]"),pb=e.target.closest("[data-pb]");
-    if(pe||pb){var tr0=e.target.closest(".tr"),r0=+tr0.dataset.r;lastRow=r0;if(!D[cur])D[cur]=rows();
-      if(pe)addEm(r0,pe.dataset.pe);
-      else{var v=(D[cur][r0].bo||"").trim(),w0=pb.dataset.pb;if(v.split(/\s*,\s*/).indexOf(w0)<0)D[cur][r0].bo=v?v+", "+w0:w0}
+    var pk=e.target.closest("[data-pick]"),x=e.target.closest("[data-x]"),a=e.target.closest("[data-a]");
+    if(pk||x||a){var i=rowOf(e.target);if(!D[cur])D[cur]=rows();
+      if(pk)addItem(i,pk.dataset.pick,pk.dataset.w);
+      else if(x)D[cur][i][x.dataset.x].splice(+x.dataset.q,1);
+      else{var inp=document.getElementById("a"+i+a.dataset.a),w=(inp.value||"").trim();if(!w)return;addItem(i,a.dataset.a,w)}
       store();render();return}
-    var x=e.target.closest("[data-x]"),a=e.target.closest("[data-a]");
-    if(x||a){var tr=e.target.closest(".tr"),ri=+tr.dataset.r;lastRow=ri;if(!D[cur])D[cur]=rows();
-      if(x)D[cur][ri].em.splice(+x.dataset.x,1);
-      else{var inp=document.getElementById("a"+ri),w=(inp.value||"").trim();if(!w)return;addEm(ri,w)}
-      store();render();return}
-    var b=e.target.closest("[data-del]");if(!b)return;var i=+b.dataset.del;
+    var b=e.target.closest("[data-del]");if(!b)return;var r=+b.dataset.del;
     if(!D[cur])D[cur]=rows();
-    if(!b.dataset.sure&&!empty(D[cur][i])){b.dataset.sure="1";b.textContent="?";b.setAttribute("aria-label","לחיצה נוספת מוחקת את השורה");return}
-    D[cur].splice(i,1);if(!D[cur].length)D[cur].push(blank());store();render();
+    if(!b.dataset.sure&&!empty(D[cur][r])){b.dataset.sure="1";b.textContent="?";b.setAttribute("aria-label","לחיצה נוספת מוחקת את השורה");return}
+    D[cur].splice(r,1);if(!D[cur].length)D[cur].push(blank());store();render();
   });
-  function addEm(i,w){var L=D[cur][i].em;if(!L.some(function(x){return x.w===w}))L.push({w:w,n:50})}
-  tbl.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id&&e.target.id[0]==="a"&&e.target.closest(".addem")){e.preventDefault();var ri=+e.target.closest(".tr").dataset.r,w=e.target.value.trim();if(w){if(!D[cur])D[cur]=rows();addEm(ri,w);store();render();var n=document.getElementById("a"+ri);if(n)n.focus()}}});
-  document.getElementById("add").addEventListener("click",function(){if(!D[cur])D[cur]=rows();D[cur].push(blank());lastRow=D[cur].length-1;render();var t=document.getElementById("c"+lastRow+"ev");if(t)t.focus()});
+  tbl.addEventListener("keydown",function(e){
+    var t=e.target;if(e.key!=="Enter"||!t.dataset||!t.dataset.add)return;e.preventDefault();
+    var i=rowOf(t),k=t.dataset.add,w=t.value.trim();if(!w)return;if(!D[cur])D[cur]=rows();
+    addItem(i,k,w);store();render();var n=document.getElementById("a"+i+k);if(n)n.focus();
+  });
+  document.getElementById("add").addEventListener("click",function(){if(!D[cur])D[cur]=rows();D[cur].push(blank());var n=D[cur].length-1;render();var t=document.getElementById("c"+n+"ev");if(t)t.focus()});
   function shift(n){var d=new Date(cur+"T12:00:00");d.setDate(d.getDate()+n);cur=d.toISOString().slice(0,10);render()}
   document.getElementById("prev").addEventListener("click",function(){shift(-1)});
   document.getElementById("next").addEventListener("click",function(){shift(1)});
@@ -199,7 +205,7 @@ details.pick .chip{min-height:34px;padding:4px 9px;font-size:.88rem}
   document.getElementById("hist").addEventListener("click",function(e){var b=e.target.closest("[data-d]");if(b){cur=b.dataset.d;render();window.scrollTo({top:0})}});
   function text(){
     var R=(D[cur]||[]).filter(function(r){return !empty(r)}),out=["יומן מצב רוח · "+fmt(cur)];
-    R.forEach(function(r,i){out.push("");out.push("שורה "+(i+1)+":");KEYS.forEach(function(k,j){var v=k==="em"?r.em.map(function(x){return x.w+" "+x.n}).join(", "):(r[k]||"").trim();if(v)out.push(COLS[j]+": "+v)})});
+    R.forEach(function(r,i){out.push("");out.push("שורה "+(i+1)+":");KEYS.forEach(function(k,j){var v=LISTS[k]?r[k].map(function(x){return x.w+" "+x.n}).join(", "):(r[k]||"").trim();if(v)out.push(COLS[j]+": "+v)})});
     if(!R.length)out.push("","עוד לא נכתב כלום ביום הזה.");
     return out.join("\n");
   }
