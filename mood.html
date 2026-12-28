@@ -47,6 +47,10 @@ textarea:focus{border-color:var(--teal3)}
 .inten input{flex:1;accent-color:var(--teal3);direction:ltr}
 .inten output{font-weight:800;color:var(--teal);min-width:1.6em;text-align:center;font-variant-numeric:tabular-nums}
 .ems{display:grid;gap:6px}
+details.pick{border:1px dashed var(--line);border-radius:8px;padding:2px 8px}
+details.pick summary{cursor:pointer;color:var(--teal3);font-weight:700;font-size:.9rem;min-height:36px;display:flex;align-items:center}
+details.pick .pk{display:flex;flex-wrap:wrap;gap:5px;padding:4px 0 8px}
+details.pick .chip{min-height:34px;padding:4px 9px;font-size:.88rem}
 .em{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:6px;background:var(--bg);border-radius:8px;padding:4px 8px}
 .em b{font-weight:700;font-size:.95rem}
 .em input{width:100%;accent-color:var(--teal3);direction:ltr}
@@ -80,17 +84,7 @@ textarea:focus{border-color:var(--teal3)}
 <div class="wrap">
   <h1>יומן מצב רוח 1</h1>
 
-  <section class="bank" aria-label="בנק רגשות">
-    <h2>בנק רגשות</h2>
-    <div class="chips" id="chips"></div>
-    <p>לחיצה על רגש מוסיפה אותו לעמודה "רגש ועוצמה" בשורה שבה כתבת לאחרונה. לכל רגש קובעים עוצמה משלו, מ-0 עד 100.</p>
-  </section>
 
-  <section class="bank" aria-label="בנק תגובות גופניות">
-    <h2>בנק תגובות גופניות</h2>
-    <div class="chips" id="body"></div>
-    <p>לחיצה מוסיפה לעמודה "סימפטומים גופניים" בשורה שבה כתבת לאחרונה.</p>
-  </section>
 
   <div class="day" aria-label="בחירת יום">
     <button class="nav" type="button" id="prev" aria-label="היום הקודם">→</button>
@@ -138,17 +132,9 @@ textarea:focus{border-color:var(--teal3)}
   var st=document.getElementById("saved"),tm;
   function say(t){st.textContent=t;clearTimeout(tm);tm=setTimeout(function(){st.textContent="נשמר במכשיר הזה"},1800)}
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-  var chips=document.getElementById("chips");
-  chips.innerHTML=BANK.map(function(w){return '<button type="button" class="chip">'+esc(w)+'</button>'}).join("");
-  var bodyEl=document.getElementById("body");
-  bodyEl.innerHTML=BODY.map(function(w){return '<button type="button" class="chip">'+esc(w)+'</button>'}).join("");
-  bodyEl.addEventListener("click",function(e){
-    var c=e.target.closest(".chip");if(!c)return;if(!D[cur])D[cur]=rows();
-    var i=Math.min(lastRow,D[cur].length-1),v=(D[cur][i].bo||"").trim();
-    if(v.split(/\s*,\s*/).indexOf(c.textContent)<0)D[cur][i].bo=v?v+", "+c.textContent:c.textContent;
-    store();render();
-  });
+  var OPEN={};
   var tbl=document.getElementById("tbl");
+  tbl.addEventListener("toggle",function(e){var d=e.target;if(d.matches&&d.matches("details.pick"))OPEN[d.dataset.p]=d.open},true);
   function render(){
     if(!D[cur])D[cur]=rows();
     var R=D[cur], h='<div class="tr head" aria-hidden="true">'+COLS.map(function(c){return "<div>"+esc(c)+"</div>"}).join("")+"<div></div></div>";
@@ -159,9 +145,12 @@ textarea:focus{border-color:var(--teal3)}
           h+='<div class="cell"><span class="lab">'+esc(COLS[j])+'</span><div class="ems">';
           if(!r.em.length)h+='<span class="empty">בוחרים רגש מהבנק למעלה, או כותבים כאן:</span>';
           r.em.forEach(function(x,q){h+='<div class="em"><b>'+esc(x.w)+'</b><input type="range" min="0" max="100" step="10" value="'+x.n+'" data-e="'+q+'" aria-label="עוצמת '+esc(x.w)+', שורה '+(i+1)+'"><output>'+x.n+'</output><button type="button" data-x="'+q+'" aria-label="הסרת '+esc(x.w)+'">×</button></div>'});
+          h+='<details class="pick"'+(OPEN[i+"em"]?" open":"")+' data-p="'+i+'em"><summary>בנק רגשות</summary><div class="pk">'+BANK.map(function(w){return '<button type="button" class="chip" data-pe="'+esc(w)+'">'+esc(w)+'</button>'}).join("")+'</div></details>';
           h+='<div class="addem"><input id="a'+i+'" placeholder="רגש אחר…" aria-label="הוספת רגש, שורה '+(i+1)+'"><button type="button" data-a="1">הוספה</button></div></div></div>';
         } else {
-          h+='<div class="cell"><label class="lab" for="c'+i+k+'">'+esc(COLS[j])+'</label><textarea id="c'+i+k+'" data-k="'+k+'" aria-label="'+esc(COLS[j])+', שורה '+(i+1)+'">'+esc(r[k]||"")+'</textarea></div>';
+          h+='<div class="cell"><label class="lab" for="c'+i+k+'">'+esc(COLS[j])+'</label><textarea id="c'+i+k+'" data-k="'+k+'" aria-label="'+esc(COLS[j])+', שורה '+(i+1)+'">'+esc(r[k]||"")+'</textarea>';
+          if(k==="bo")h+='<details class="pick"'+(OPEN[i+"bo"]?" open":"")+' data-p="'+i+'bo"><summary>בנק תגובות גופניות</summary><div class="pk">'+BODY.map(function(w){return '<button type="button" class="chip" data-pb="'+esc(w)+'">'+esc(w)+'</button>'}).join("")+'</div></details>';
+          h+='</div>';
         }
       });
       h+='<button type="button" class="del" data-del="'+i+'" aria-label="מחיקת שורה '+(i+1)+'">×</button></div>';
@@ -180,6 +169,11 @@ textarea:focus{border-color:var(--teal3)}
   });
   tbl.addEventListener("focusin",function(e){var tr=e.target.closest(".tr");if(tr)lastRow=+tr.dataset.r});
   tbl.addEventListener("click",function(e){
+    var pe=e.target.closest("[data-pe]"),pb=e.target.closest("[data-pb]");
+    if(pe||pb){var tr0=e.target.closest(".tr"),r0=+tr0.dataset.r;lastRow=r0;if(!D[cur])D[cur]=rows();
+      if(pe)addEm(r0,pe.dataset.pe);
+      else{var v=(D[cur][r0].bo||"").trim(),w0=pb.dataset.pb;if(v.split(/\s*,\s*/).indexOf(w0)<0)D[cur][r0].bo=v?v+", "+w0:w0}
+      store();render();return}
     var x=e.target.closest("[data-x]"),a=e.target.closest("[data-a]");
     if(x||a){var tr=e.target.closest(".tr"),ri=+tr.dataset.r;lastRow=ri;if(!D[cur])D[cur]=rows();
       if(x)D[cur][ri].em.splice(+x.dataset.x,1);
@@ -189,12 +183,6 @@ textarea:focus{border-color:var(--teal3)}
     if(!D[cur])D[cur]=rows();
     if(!b.dataset.sure&&!empty(D[cur][i])){b.dataset.sure="1";b.textContent="?";b.setAttribute("aria-label","לחיצה נוספת מוחקת את השורה");return}
     D[cur].splice(i,1);if(!D[cur].length)D[cur].push(blank());store();render();
-  });
-  chips.addEventListener("click",function(e){
-    var c=e.target.closest(".chip");if(!c)return;
-    if(!D[cur])D[cur]=rows();
-    var i=Math.min(lastRow,D[cur].length-1);addEm(i,c.textContent);
-    store();render();
   });
   function addEm(i,w){var L=D[cur][i].em;if(!L.some(function(x){return x.w===w}))L.push({w:w,n:50})}
   tbl.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id&&e.target.id[0]==="a"&&e.target.closest(".addem")){e.preventDefault();var ri=+e.target.closest(".tr").dataset.r,w=e.target.value.trim();if(w){if(!D[cur])D[cur]=rows();addEm(ri,w);store();render();var n=document.getElementById("a"+ri);if(n)n.focus()}}});
