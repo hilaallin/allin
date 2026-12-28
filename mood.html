@@ -143,7 +143,7 @@ details.pick .chip{min-height:34px;padding:4px 9px;font-size:.88rem}
       KEYS.forEach(function(k,j){
         if(k==="em"){
           h+='<div class="cell"><span class="lab">'+esc(COLS[j])+'</span><div class="ems">';
-          if(!r.em.length)h+='<span class="empty">בוחרים רגש מהבנק למעלה, או כותבים כאן:</span>';
+          if(!r.em.length)h+='<span class="empty">בוחרים רגש מ"בנק רגשות" שכאן למטה, או כותבים רגש אחר:</span>';
           r.em.forEach(function(x,q){h+='<div class="em"><b>'+esc(x.w)+'</b><input type="range" min="0" max="100" step="10" value="'+x.n+'" data-e="'+q+'" aria-label="עוצמת '+esc(x.w)+', שורה '+(i+1)+'"><output>'+x.n+'</output><button type="button" data-x="'+q+'" aria-label="הסרת '+esc(x.w)+'">×</button></div>'});
           h+='<details class="pick"'+(OPEN[i+"em"]?" open":"")+' data-p="'+i+'em"><summary>בנק רגשות</summary><div class="pk">'+BANK.map(function(w){return '<button type="button" class="chip" data-pe="'+esc(w)+'">'+esc(w)+'</button>'}).join("")+'</div></details>';
           h+='<div class="addem"><input id="a'+i+'" placeholder="רגש אחר…" aria-label="הוספת רגש, שורה '+(i+1)+'"><button type="button" data-a="1">הוספה</button></div></div></div>';
