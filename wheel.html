@@ -224,10 +224,41 @@ footer{color:var(--muted);font-size:.9rem;text-align:center}
       }
       h+="<h3>רגע של עצירה</h3>";
       Q.forEach(function(q){h+="<div class=\"q\"><label for=\""+q[0]+"\">"+q[1]+"</label><textarea id=\""+q[0]+"\" data-k=\""+q[0]+"\">"+esc(S.a[q[0]]||"")+"</textarea></div>"});
-      h+="<div class=\"actions\"><button type=\"button\" class=\"btn solid\" id=\"copy\">העתקת הסיכום</button><button type=\"button\" class=\"btn line\" id=\"reset\">איפוס והתחלה מחדש</button><span id=\"copied\" role=\"status\"></span></div>";
-      h+="<p class=\"note\">טיפ: צלמו מסך של הגלגל, וחזרו אליו בעוד חצי שנה.</p>";
+      h+="<h3>לשמור את הגלגל</h3><p class=\"note\">הדירוגים, התאריכים והתשובות נשמרים בדפדפן במכשיר הזה, וכשחוזרים לקישור הם מחכים כאן. כדי שלא ילכו לאיבוד (מכשיר אחר, ניקוי הדפדפן), כדאי לשמור עותק:</p>";
+      h+="<div class=\"actions\"><a class=\"btn solid\" id=\"wa\" href=\"#\" target=\"_blank\" rel=\"noopener noreferrer\">שליחה לעצמי בווטסאפ</a><button type=\"button\" class=\"btn line\" id=\"copy\">העתקת הסיכום</button><span id=\"copied\" role=\"status\"></span></div>";
+      h+="<h3>תזכורת למלא שוב</h3><p class=\"note\">הגלגל משתנה עם הזמן. תזכורת ביומן תחזיר אותך לכאן, כדי לראות מה זז.</p>";
+      h+="<div class=\"actions\"><span class=\"date\">בעוד</span><button type=\"button\" class=\"btn line\" data-m=\"3\" aria-pressed=\"false\">3 חודשים</button><button type=\"button\" class=\"btn line\" data-m=\"6\" aria-pressed=\"true\">6 חודשים</button></div>";
+      h+="<div class=\"actions\"><a class=\"btn solid\" id=\"gcal\" href=\"#\" target=\"_blank\" rel=\"noopener noreferrer\">הוספה ליומן גוגל</a><button type=\"button\" class=\"btn line\" id=\"ics\">קובץ ליומן (אייפון / אאוטלוק)</button></div>";
+      h+="<p class=\"note\" id=\"remwhen\"></p>";
+      h+="<div class=\"actions\"><button type=\"button\" class=\"btn line\" id=\"reset\">איפוס והתחלה מחדש</button></div>";
     }
     stage.innerHTML=h;
+    if(s==="all")links();
+  }
+  var LINK="https://hilaallin.github.io/allin/wheel.html", months=6;
+  function summaryText(){
+    var lines=["גלגל החיים"+(S.dNow?" · מצוי נכון ל-"+fmt(S.dNow):"")+(S.dWant?" · רצוי עד "+fmt(S.dWant):""),""];
+    for(var i=0;i<N;i++)lines.push(AREAS[i]+": מצוי "+(S.now[i]==null?"–":S.now[i])+", רצוי "+(S.want[i]==null?"–":S.want[i]));
+    Q.forEach(function(q){var a=(S.a[q[0]]||"").trim();if(a)lines.push("",q[1],a)});
+    lines.push("",LINK);
+    return lines.join("\n");
+  }
+  function remDate(){var d=new Date();d.setMonth(d.getMonth()+months);return d}
+  function ymd(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")}
+  var REM_T="גלגל החיים: למלא שוב", REM_D="הגיע הזמן לעצור ולמלא שוב את גלגל החיים, ולראות מה השתנה.\n"+LINK;
+  function links(){
+    var wa=document.getElementById("wa"); if(wa)wa.href="https://wa.me/?text="+encodeURIComponent(summaryText());
+    var d=remDate(),e=new Date(d);e.setDate(e.getDate()+1);
+    var g=document.getElementById("gcal"); if(g)g.href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(REM_T)+"&dates="+ymd(d)+"/"+ymd(e)+"&details="+encodeURIComponent(REM_D);
+    var w=document.getElementById("remwhen"); if(w)w.textContent="התזכורת תהיה ב-"+d.getDate()+"."+(d.getMonth()+1)+"."+d.getFullYear()+", לכל היום.";
+    document.querySelectorAll("[data-m]").forEach(function(b){b.setAttribute("aria-pressed",String(+b.dataset.m===months))});
+  }
+  function ics(){
+    var d=remDate(),e=new Date(d);e.setDate(e.getDate()+1);
+    var esc2=function(s){return s.replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n")};
+    var body=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ALL-IN//wheel//HE","BEGIN:VEVENT","UID:wheel-"+Date.now()+"@allin","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z","DTSTART;VALUE=DATE:"+ymd(d),"DTEND;VALUE=DATE:"+ymd(e),"SUMMARY:"+esc2(REM_T),"DESCRIPTION:"+esc2(REM_D),"URL:"+LINK,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+esc2(REM_T),"TRIGGER:PT9H","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+    var url=URL.createObjectURL(new Blob([body],{type:"text/calendar"})),a=document.createElement("a");
+    a.href=url;a.download="wheel-reminder.ics";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000);
   }
   function fmt(d){var p=String(d).split("-");return p.length===3?(+p[2])+"."+(+p[1])+"."+p[0]:d}
   function syncSliders(){
@@ -238,16 +269,15 @@ footer{color:var(--muted);font-size:.9rem;text-align:center}
     var t=e.target;
     if(t.type==="range"){var i=+t.dataset.i;S[S.stage][i]=+t.value;document.getElementById("o"+i).textContent=t.value;t.setAttribute("aria-valuetext",t.value);save();draw()}
     else if(t.id==="d"){if(S.stage==="now")S.dNow=t.value;else S.dWant=t.value;save()}
-    else if(t.dataset.k){S.a[t.dataset.k]=t.value;save()}
+    else if(t.dataset.k){S.a[t.dataset.k]=t.value;save();var wa=document.getElementById("wa");if(wa)wa.href="https://wa.me/?text="+encodeURIComponent(summaryText())}
   });
   stage.addEventListener("click",function(e){
     var t=e.target;
     if(t.id==="go"){setStage(S.stage==="now"?"want":"all");document.querySelector(".tabs").scrollIntoView({block:"start"})}
+    else if(t.dataset.m){months=+t.dataset.m;links()}
+    else if(t.id==="ics"){ics()}
     else if(t.id==="copy"){
-      var lines=["גלגל החיים"+(S.dNow?" · מצוי נכון ל-"+fmt(S.dNow):"")+(S.dWant?" · רצוי עד "+fmt(S.dWant):""),""];
-      for(var i=0;i<N;i++)lines.push(AREAS[i]+": מצוי "+(S.now[i]==null?"–":S.now[i])+", רצוי "+(S.want[i]==null?"–":S.want[i]));
-      Q.forEach(function(q){var a=(S.a[q[0]]||"").trim();if(a)lines.push("",q[1],a)});
-      var txt=lines.join("\n"),c=document.getElementById("copied");
+      var txt=summaryText(),c=document.getElementById("copied");
       try{navigator.clipboard.writeText(txt).then(function(){c.textContent="הועתק ✓"},function(){c.textContent="לא הצלחתי להעתיק. אפשר לסמן ולהעתיק ידנית."})}catch(x){c.textContent="לא הצלחתי להעתיק."}
     }
     else if(t.id==="reset"){
