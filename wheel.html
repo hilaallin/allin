@@ -35,9 +35,10 @@ header h1{font-size:clamp(2rem,6.5vw,2.8rem)}
 .steps b{color:var(--navy);font-size:1.05rem}
 .steps span{color:var(--muted);font-size:.95rem}
 .tip{font-size:.95rem;color:var(--muted)}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--bg);padding-block:8px}
+.tabs{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--bg);padding-block:8px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-.tabs button{font:inherit;font-weight:800;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 16px;border-radius:999px;cursor:pointer;min-height:44px}
+.tabs button{font:inherit;font-weight:800;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 16px;border-radius:999px;cursor:pointer;min-height:44px;flex:none;white-space:nowrap}
+@media (max-width:480px){.tabs button{font-size:.92rem;padding:8px 11px}}
 .tabs button[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:var(--surface)}
 .tabs .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:7px;vertical-align:middle}
 :focus-visible{outline:3px solid var(--want);outline-offset:2px}
@@ -131,6 +132,7 @@ footer{color:var(--muted);font-size:.9rem;text-align:center}
 <script>
 (function(){
   var AREAS=["משפחה מורחבת","משפחה גרעינית","זוגיות","הורות","מרחב פיזי / מגורים","ספורט","כספים","בריאות","תרומה ומעורבות חברתית","פנאי ותחביבים","התפתחות אישית","לימודים","עבודה / קריירה","חברים"];
+  var LBL=[["משפחה","מורחבת"],["משפחה","גרעינית"],["זוגיות"],["הורות"],["מרחב פיזי","ומגורים"],["ספורט"],["כספים"],["בריאות"],["תרומה ומעורבות","חברתית"],["פנאי","ותחביבים"],["התפתחות","אישית"],["לימודים"],["עבודה","וקריירה"],["חברים"]];
   var N=AREAS.length, R=150, KEY="hila-wheel-v1";
   var today=new Date().toISOString().slice(0,10);
   var S={now:Array(N).fill(null),want:Array(N).fill(null),dNow:today,dWant:"",stage:"now",a:{}};
@@ -172,10 +174,10 @@ footer{color:var(--muted);font-size:.9rem;text-align:center}
     }
     [50,100].forEach(function(v){svg.appendChild(el("text",{x:3,y:(-v/100*R+11).toFixed(1),"font-size":9,fill:"var(--muted)","font-family":"Assistant, sans-serif"},String(v)))});
     for(i=0;i<N;i++){
-      var mid=ang(i)+Math.PI/N, lp=pt(mid,R+30), lines=split(AREAS[i]);
-      var t=el("text",{x:lp[0].toFixed(1),y:(lp[1]-(lines.length-1)*6.5+4).toFixed(1),"text-anchor":"middle","font-size":12.2,"font-weight":700,fill:"var(--ink)","font-family":"Assistant, sans-serif"});
-      lines.forEach(function(s,k){t.appendChild(el("tspan",{x:lp[0].toFixed(1),dy:k?13:0},s))});
-      svg.appendChild(t);
+      var mid=ang(i)+Math.PI/N, lp=pt(mid,R+30), lines=LBL[i];
+      lines.forEach(function(s,k){
+        svg.appendChild(el("text",{x:lp[0].toFixed(1),y:(lp[1]-(lines.length-1)*6.5+4+k*13).toFixed(1),"text-anchor":"middle",direction:"rtl","unicode-bidi":"embed","font-size":12.2,"font-weight":700,fill:"var(--ink)","font-family":"Assistant, sans-serif"},s));
+      });
     }
     var hit=el("circle",{cx:0,cy:0,r:R+2,fill:"transparent",style:"cursor:"+(S.stage==="all"?"default":"pointer")});
     svg.appendChild(hit);
