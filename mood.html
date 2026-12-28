@@ -41,6 +41,8 @@ h2{font-size:1.15rem;font-weight:800;color:var(--teal);margin:0}
 .cell{padding:6px;border-inline-start:1px solid var(--line);display:grid;gap:4px;min-width:0}
 .cell:first-child{border-inline-start:0}
 .cell .lab{display:none;font-weight:800;color:var(--teal);font-size:.9rem}
+.hh{display:block;font-weight:400;font-size:.82rem;opacity:.9;margin-top:2px;line-height:1.3}
+.cell .lab .hh{color:var(--muted)}
 textarea{font:inherit;font-size:.98rem;width:100%;min-height:64px;resize:vertical;border:1px solid transparent;border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink)}
 textarea:focus{border-color:var(--teal3)}
 .inten{display:flex;align-items:center;gap:6px;font-size:.9rem;color:var(--muted)}
@@ -115,6 +117,7 @@ details.pick .chip{min-height:34px;padding:4px 9px;font-size:.88rem}
 (function(){
   var COLS=["אירוע","מחשבה","רגש ועוצמה","תגובה התנהגותית FFF","סימפטומים גופניים"];
   var KEYS=["ev","th","em","be","bo"];
+  var HINT={th:"מה הדבר הראשון שעבר לך בראש? מה הכי הטריד אותך?"};
   var BANK=["עצב","פחד","בדידות","מרמור","נחיתות","אכזבה","דאגה","דכדוך","לחץ","דחייה","גועל","צער","זעם","בהלה","ייאוש","אשמה","מבוכה","כעס","עצבות","תסכול","פאניקה","חרדה","חרטה","חוסר אונים","קנאה","שנאה","בושה"];
   var BODY=["סחרחורת","ראייה מטושטשת","יובש בפה","תחושת מחנק","דפיקות לב מואצות","לחץ וכאב בחזה","קהות חושים","בחילה / פרפרים בבטן","רעד בגפיים","הזעה","רגליים כבדות"];
   // list columns: words from a bank, each with its own intensity 0-100
@@ -154,12 +157,12 @@ details.pick .chip{min-height:34px;padding:4px 9px;font-size:.88rem}
   }
   function render(){
     if(!D[cur])D[cur]=rows();
-    var R=D[cur], h='<div class="tr head" aria-hidden="true">'+COLS.map(function(c){return "<div>"+esc(c)+"</div>"}).join("")+"<div></div></div>";
+    var R=D[cur], h='<div class="tr head" aria-hidden="true">'+COLS.map(function(c,j){return "<div>"+esc(c)+(HINT[KEYS[j]]?'<small class="hh">'+esc(HINT[KEYS[j]])+'</small>':"")+"</div>"}).join("")+"<div></div></div>";
     R.forEach(function(r,i){
       h+='<div class="tr" data-r="'+i+'">';
       KEYS.forEach(function(k,j){
         if(LISTS[k])h+=listCell(r,i,k,j);
-        else h+='<div class="cell"><label class="lab" for="c'+i+k+'">'+esc(COLS[j])+'</label><textarea id="c'+i+k+'" data-k="'+k+'" aria-label="'+esc(COLS[j])+', שורה '+(i+1)+'">'+esc(r[k]||"")+'</textarea></div>';
+        else h+='<div class="cell"><label class="lab" for="c'+i+k+'">'+esc(COLS[j])+(HINT[k]?'<small class="hh">'+esc(HINT[k])+'</small>':"")+'</label><textarea id="c'+i+k+'" data-k="'+k+'" aria-label="'+esc(COLS[j])+', שורה '+(i+1)+'">'+esc(r[k]||"")+'</textarea></div>';
       });
       h+='<button type="button" class="del" data-del="'+i+'" aria-label="מחיקת שורה '+(i+1)+'">×</button></div>';
     });
