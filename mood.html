@@ -1,0 +1,186 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>יומן מצב רוח</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap">
+<style>
+/* Layout: the original one-page worksheet (title, emotion bank, five-column table) made daily: a date bar above, rows saved per day. Palette and font from the original slide. */
+:root{
+  --bg:#F2F2F2; --surface:#FFFFFF; --ink:#212121; --muted:#5C6B70; --line:#C9D3D6;
+  --teal:#2C454C; --teal2:#3B5E68; --teal3:#34778A; --chip:#E6EEF0; --on:#FFFFFF;
+  --font:"Heebo","Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141B1D; --surface:#1D2729; --ink:#EEF2F3; --muted:#A9B8BC; --line:#34474C;
+  --teal:#9CC8D3; --teal2:#7FB3C0; --teal3:#6FB7C9; --chip:#243337; --on:#10181A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141B1D; --surface:#1D2729; --ink:#EEF2F3; --muted:#A9B8BC; --line:#34474C;
+  --teal:#9CC8D3; --teal2:#7FB3C0; --teal3:#6FB7C9; --chip:#243337; --on:#10181A; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16.5px;line-height:1.45;direction:rtl;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 44px}
+.wrap{max-width:1100px;margin-inline:auto;display:grid;gap:16px}
+h1{font-size:clamp(1.9rem,6vw,2.6rem);font-weight:800;color:var(--teal);margin:0 0 6px;padding-bottom:10px;border-bottom:3px solid var(--teal3)}
+h2{font-size:1.15rem;font-weight:800;color:var(--teal);margin:0}
+:focus-visible{outline:3px solid var(--teal3);outline-offset:2px}
+.bank{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.bank .chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+@media (max-width:640px){.bank .chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.chip{font:inherit;font-size:.95rem;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:8px;padding:6px 4px;cursor:pointer;min-height:40px}
+.chip:active{background:var(--teal3);color:var(--on)}
+.bank p{margin:0;color:var(--muted);font-size:.9rem}
+.day{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.day input{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);color:var(--ink)}
+.nav{font:inherit;font-weight:800;border:1.5px solid var(--line);background:var(--bg);color:var(--teal);border-radius:10px;min-width:44px;min-height:44px;cursor:pointer}
+.today{font:inherit;font-weight:700;border:0;background:none;color:var(--teal3);text-decoration:underline;cursor:pointer;min-height:44px}
+.saved{color:var(--muted);font-size:.9rem;margin-inline-start:auto}
+.tbl{display:grid;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 40px;border-top:1px solid var(--line)}
+.tr.head{border-top:0;background:var(--teal);color:var(--on);font-weight:800}
+.tr.head div{padding:10px 10px;font-size:1rem}
+.cell{padding:6px;border-inline-start:1px solid var(--line);display:grid;gap:4px;min-width:0}
+.cell:first-child{border-inline-start:0}
+.cell .lab{display:none;font-weight:800;color:var(--teal);font-size:.9rem}
+textarea{font:inherit;font-size:.98rem;width:100%;min-height:64px;resize:vertical;border:1px solid transparent;border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink)}
+textarea:focus{border-color:var(--teal3)}
+.inten{display:flex;align-items:center;gap:6px;font-size:.9rem;color:var(--muted)}
+.inten input{flex:1;accent-color:var(--teal3);direction:ltr}
+.inten output{font-weight:800;color:var(--teal);min-width:1.6em;text-align:center;font-variant-numeric:tabular-nums}
+.del{border:0;background:none;color:var(--muted);font-size:1.3rem;cursor:pointer;min-height:44px}
+@media (max-width:760px){
+  .tr.head{display:none}
+  .tr{grid-template-columns:minmax(0,1fr);padding:8px 10px;gap:6px;position:relative}
+  .tr+.tr{border-top:6px solid var(--bg)}
+  .cell{border:0;padding:0}
+  .cell .lab{display:block}
+  .del{position:absolute;top:2px;left:4px}
+}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-weight:800;border-radius:10px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.btn.solid{background:var(--teal);color:var(--on);border:1px solid var(--teal)}
+.btn.line{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+.hist{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.hist .list{display:flex;gap:6px;flex-wrap:wrap}
+.hist button{font:inherit;font-size:.92rem;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer;min-height:36px}
+.hist button[aria-current="date"]{background:var(--teal3);color:var(--on);border-color:var(--teal3)}
+.note{color:var(--muted);font-size:.88rem;margin:0}
+#msg{color:var(--teal3);font-weight:800}
+</style>
+</head><body>
+<div class="wrap">
+  <h1>יומן מצב רוח 1</h1>
+
+  <section class="bank" aria-label="בנק רגשות">
+    <h2>בנק רגשות</h2>
+    <div class="chips" id="chips"></div>
+    <p>לחיצה על רגש מוסיפה אותו לעמודה "רגש ועוצמה" בשורה שבה כתבת לאחרונה.</p>
+  </section>
+
+  <div class="day" aria-label="בחירת יום">
+    <button class="nav" type="button" id="prev" aria-label="היום הקודם">→</button>
+    <input type="date" id="date" aria-label="תאריך">
+    <button class="nav" type="button" id="next" aria-label="היום הבא">←</button>
+    <button class="today" type="button" id="toToday">היום</button>
+    <span class="saved" id="saved" role="status">נשמר במכשיר הזה</span>
+  </div>
+
+  <div class="tbl" id="tbl"></div>
+
+  <div class="actions">
+    <button class="btn line" type="button" id="add">+ שורה</button>
+    <a class="btn solid" id="wa" href="#" target="_blank" rel="noopener noreferrer">שליחת היום לעצמי בווטסאפ</a>
+    <button class="btn line" type="button" id="copy">העתקת היום</button>
+    <span id="msg" role="status"></span>
+  </div>
+
+  <section class="hist" aria-label="ימים שמילאתי">
+    <h2>ימים שמילאתי</h2>
+    <div class="list" id="hist"></div>
+    <p class="note">הכל נשמר אוטומטית בדפדפן במכשיר הזה, יום אחרי יום. מכשיר אחר או ניקוי הדפדפן לא יראו את מה שכתבת, ולכן כדאי לשלוח לעצמך את הימים החשובים בווטסאפ.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  var COLS=["אירוע","מחשבה","רגש ועוצמה","תגובה התנהגותית FFF","סימפטומים גופניים"];
+  var KEYS=["ev","th","em","be","bo"];
+  var BANK=["עצב","פחד","בדידות","מרמור","נחיתות","אכזבה","דאגה","דכדוך","לחץ","דחייה","גועל","צער","זעם","בהלה","ייאוש","אשמה","מבוכה","כעס","עצבות","תסכול","פאניקה","חרדה","חרטה","חוסר אונים","קנאה","שנאה","בושה"];
+  var LS="mood-journal-v1", D={}, cur=today(), lastRow=0;
+  try{var l=JSON.parse(localStorage.getItem(LS)||"null");if(l&&typeof l==="object")D=l}catch(e){}
+  function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  function fmt(s){var p=s.split("-");return (+p[2])+"."+(+p[1])+"."+p[0]}
+  function blank(){return {ev:"",th:"",em:"",n:null,be:"",bo:""}}
+  function rows(){if(!D[cur])return [blank(),blank(),blank(),blank()];return D[cur]}
+  function empty(r){return !KEYS.some(function(k){return (r[k]||"").trim()})&&r.n==null}
+  function store(){
+    var R=rows(); if(R.every(empty))delete D[cur]; else D[cur]=R;
+    try{localStorage.setItem(LS,JSON.stringify(D));say("נשמר ✓")}catch(e){say("לא הצלחתי לשמור בדפדפן הזה")}
+    hist(); wa();
+  }
+  var st=document.getElementById("saved"),tm;
+  function say(t){st.textContent=t;clearTimeout(tm);tm=setTimeout(function(){st.textContent="נשמר במכשיר הזה"},1800)}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  var chips=document.getElementById("chips");
+  chips.innerHTML=BANK.map(function(w){return '<button type="button" class="chip">'+esc(w)+'</button>'}).join("");
+  var tbl=document.getElementById("tbl");
+  function render(){
+    if(!D[cur])D[cur]=rows();
+    var R=D[cur], h='<div class="tr head" aria-hidden="true">'+COLS.map(function(c){return "<div>"+esc(c)+"</div>"}).join("")+"<div></div></div>";
+    R.forEach(function(r,i){
+      h+='<div class="tr" data-r="'+i+'">';
+      KEYS.forEach(function(k,j){
+        h+='<div class="cell"><label class="lab" for="c'+i+k+'">'+esc(COLS[j])+'</label><textarea id="c'+i+k+'" data-k="'+k+'" aria-label="'+esc(COLS[j])+', שורה '+(i+1)+'">'+esc(r[k]||"")+'</textarea>';
+        if(k==="em")h+='<div class="inten"><span>עוצמה</span><input type="range" min="0" max="10" step="1" id="n'+i+'" data-n="1" value="'+(r.n==null?0:r.n)+'" aria-label="עוצמת הרגש, שורה '+(i+1)+'"><output>'+(r.n==null?"–":r.n)+'</output></div>';
+        h+='</div>';
+      });
+      h+='<button type="button" class="del" data-del="'+i+'" aria-label="מחיקת שורה '+(i+1)+'">×</button></div>';
+    });
+    tbl.innerHTML=h;
+    if(R.every(empty))delete D[cur];
+    document.getElementById("date").value=cur; hist(); wa();
+  }
+  tbl.addEventListener("input",function(e){
+    var t=e.target,tr=t.closest(".tr");if(!tr)return;var i=+tr.dataset.r;lastRow=i;
+    if(!D[cur])D[cur]=rows();
+    if(t.dataset.k)D[cur][i][t.dataset.k]=t.value;
+    else if(t.dataset.n){D[cur][i].n=+t.value;t.nextElementSibling.textContent=t.value}
+    store();
+  });
+  tbl.addEventListener("focusin",function(e){var tr=e.target.closest(".tr");if(tr)lastRow=+tr.dataset.r});
+  tbl.addEventListener("click",function(e){
+    var b=e.target.closest("[data-del]");if(!b)return;var i=+b.dataset.del;
+    if(!D[cur])D[cur]=rows();
+    if(!b.dataset.sure&&!empty(D[cur][i])){b.dataset.sure="1";b.textContent="?";b.setAttribute("aria-label","לחיצה נוספת מוחקת את השורה");return}
+    D[cur].splice(i,1);if(!D[cur].length)D[cur].push(blank());store();render();
+  });
+  chips.addEventListener("click",function(e){
+    var c=e.target.closest(".chip");if(!c)return;
+    if(!D[cur])D[cur]=rows();
+    var R=D[cur],i=Math.min(lastRow,R.length-1),v=(R[i].em||"").trim();
+    R[i].em=v?(v+", "+c.textContent):c.textContent;
+    store();render();
+    var ta=document.getElementById("c"+i+"em");if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}
+  });
+  document.getElementById("add").addEventListener("click",function(){if(!D[cur])D[cur]=rows();D[cur].push(blank());lastRow=D[cur].length-1;render();var t=document.getElementById("c"+lastRow+"ev");if(t)t.focus()});
+  function shift(n){var d=new Date(cur+"T12:00:00");d.setDate(d.getDate()+n);cur=d.toISOString().slice(0,10);render()}
+  document.getElementById("prev").addEventListener("click",function(){shift(-1)});
+  document.getElementById("next").addEventListener("click",function(){shift(1)});
+  document.getElementById("toToday").addEventListener("click",function(){cur=today();render()});
+  document.getElementById("date").addEventListener("change",function(e){if(e.target.value){cur=e.target.value;render()}});
+  function hist(){
+    var days=Object.keys(D).filter(function(k){return D[k]&&!D[k].every(empty)}).sort().reverse();
+    document.getElementById("hist").innerHTML=days.length?days.map(function(k){return '<button type="button" data-d="'+k+'"'+(k===cur?' aria-current="date"':'')+'>'+fmt(k)+'</button>'}).join(""):'<span class="note">עוד אין ימים שמולאו. מה שתכתבי בטבלה יופיע כאן.</span>';
+  }
+  document.getElementById("hist").addEventListener("click",function(e){var b=e.target.closest("[data-d]");if(b){cur=b.dataset.d;render();window.scrollTo({top:0})}});
+  function text(){
+    var R=(D[cur]||[]).filter(function(r){return !empty(r)}),out=["יומן מצב רוח · "+fmt(cur)];
+    R.forEach(function(r,i){out.push("");out.push("שורה "+(i+1)+":");KEYS.forEach(function(k,j){var v=(r[k]||"").trim();if(k==="em"&&r.n!=null)v=(v?v+" ":"")+"(עוצמה "+r.n+")";if(v)out.push(COLS[j]+": "+v)})});
+    if(!R.length)out.push("","עוד לא נכתב כלום ביום הזה.");
+    return out.join("\n");
+  }
+  function wa(){document.getElementById("wa").href="https://wa.me/?text="+encodeURIComponent(text())}
+  document.getElementById("copy").addEventListener("click",function(){var m=document.getElementById("msg");try{navigator.clipboard.writeText(text()).then(function(){m.textContent="הועתק ✓"},function(){m.textContent="לא הצלחתי להעתיק"})}catch(x){m.textContent="לא הצלחתי להעתיק"}});
+  render();
+})();
+</script>
+</body></html>
