@@ -133,7 +133,7 @@ details.pick .chip{min-height:34px;padding:4px 9px;font-size:.88rem}
   function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
   function fmt(s){var p=s.split("-");return (+p[2])+"."+(+p[1])+"."+p[0]}
   function blank(){return {ev:"",th:"",em:[],be:"",bo:[]}}
-  function rows(){if(!D[cur])return [blank(),blank()];return D[cur]}
+  function rows(){if(!D[cur])return [blank()];return D[cur]}
   function empty(r){return !["ev","th","be"].some(function(k){return (r[k]||"").trim()})&&!(r.em&&r.em.length)&&!(r.bo&&r.bo.length)}
   function store(){
     D[cur]=rows();
