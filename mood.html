@@ -60,7 +60,8 @@ details.pick .chip{min-height:34px;padding:4px 9px;font-size:.88rem}
 .addem input{font:inherit;font-size:.92rem;flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink)}
 .addem button{font:inherit;font-weight:800;font-size:.9rem;border:1px solid var(--teal3);background:none;color:var(--teal3);border-radius:8px;padding:4px 10px;cursor:pointer;min-height:36px}
 .empty{color:var(--muted);font-size:.88rem}
-.del{border:0;background:none;color:var(--muted);font-size:1.3rem;cursor:pointer;min-height:44px}
+.del{border:0;background:none;color:var(--muted);font-size:1.3rem;cursor:pointer;min-height:44px;min-width:44px}
+.del.sure{font:inherit;font-size:.85rem;font-weight:800;color:#B3261E}
 @media (max-width:760px){
   .tr.head{display:none}
   .tr{grid-template-columns:minmax(0,1fr);padding:8px 10px;gap:6px;position:relative}
@@ -132,8 +133,9 @@ details.pick .chip{min-height:34px;padding:4px 9px;font-size:.88rem}
   function rows(){if(!D[cur])return [blank(),blank()];return D[cur]}
   function empty(r){return !["ev","th","be"].some(function(k){return (r[k]||"").trim()})&&!(r.em&&r.em.length)&&!(r.bo&&r.bo.length)}
   function store(){
-    var R=rows(); if(R.every(empty))delete D[cur]; else D[cur]=R;
-    try{localStorage.setItem(LS,JSON.stringify(D));say("נשמר ✓")}catch(e){say("לא הצלחתי לשמור בדפדפן הזה")}
+    D[cur]=rows();
+    var keep={};Object.keys(D).forEach(function(k){if(D[k]&&!D[k].every(empty))keep[k]=D[k]});
+    try{localStorage.setItem(LS,JSON.stringify(keep));say("נשמר ✓")}catch(e){say("לא הצלחתי לשמור בדפדפן הזה")}
     hist(); wa();
   }
   var st=document.getElementById("saved"),tm;
@@ -162,7 +164,6 @@ details.pick .chip{min-height:34px;padding:4px 9px;font-size:.88rem}
       h+='<button type="button" class="del" data-del="'+i+'" aria-label="מחיקת שורה '+(i+1)+'">×</button></div>';
     });
     tbl.innerHTML=h;
-    if(R.every(empty))delete D[cur];
     document.getElementById("date").value=cur; hist(); wa();
   }
   function addItem(i,k,w){var L=D[cur][i][k];if(!L.some(function(x){return x.w===w}))L.push({w:w,n:50})}
@@ -184,7 +185,7 @@ details.pick .chip{min-height:34px;padding:4px 9px;font-size:.88rem}
       store();render();return}
     var b=e.target.closest("[data-del]");if(!b)return;var r=+b.dataset.del;
     if(!D[cur])D[cur]=rows();
-    if(!b.dataset.sure&&!empty(D[cur][r])){b.dataset.sure="1";b.textContent="?";b.setAttribute("aria-label","לחיצה נוספת מוחקת את השורה");return}
+    if(!b.dataset.sure&&!empty(D[cur][r])){b.dataset.sure="1";b.textContent="למחוק?";b.classList.add("sure");b.setAttribute("aria-label","לחיצה נוספת מוחקת את השורה");return}
     D[cur].splice(r,1);if(!D[cur].length)D[cur].push(blank());store();render();
   });
   tbl.addEventListener("keydown",function(e){
