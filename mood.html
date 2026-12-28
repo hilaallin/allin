@@ -86,6 +86,12 @@ textarea:focus{border-color:var(--teal3)}
     <p>לחיצה על רגש מוסיפה אותו לעמודה "רגש ועוצמה" בשורה שבה כתבת לאחרונה. לכל רגש קובעים עוצמה משלו, מ-0 עד 100.</p>
   </section>
 
+  <section class="bank" aria-label="בנק תגובות גופניות">
+    <h2>בנק תגובות גופניות</h2>
+    <div class="chips" id="body"></div>
+    <p>לחיצה מוסיפה לעמודה "סימפטומים גופניים" בשורה שבה כתבת לאחרונה.</p>
+  </section>
+
   <div class="day" aria-label="בחירת יום">
     <button class="nav" type="button" id="prev" aria-label="היום הקודם">→</button>
     <input type="date" id="date" aria-label="תאריך">
@@ -115,6 +121,7 @@ textarea:focus{border-color:var(--teal3)}
   var COLS=["אירוע","מחשבה","רגש ועוצמה","תגובה התנהגותית FFF","סימפטומים גופניים"];
   var KEYS=["ev","th","em","be","bo"];
   var BANK=["עצב","פחד","בדידות","מרמור","נחיתות","אכזבה","דאגה","דכדוך","לחץ","דחייה","גועל","צער","זעם","בהלה","ייאוש","אשמה","מבוכה","כעס","עצבות","תסכול","פאניקה","חרדה","חרטה","חוסר אונים","קנאה","שנאה","בושה"];
+  var BODY=["סחרחורת","ראייה מטושטשת","יובש בפה","תחושת מחנק","דפיקות לב מואצות","לחץ וכאב בחזה","קהות חושים","בחילה / פרפרים בבטן","רעד בגפיים","הזעה","רגליים כבדות"];
   var LS="mood-journal-v1", D={}, cur=today(), lastRow=0;
   try{var l=JSON.parse(localStorage.getItem(LS)||"null");if(l&&typeof l==="object")D=l}catch(e){}
   Object.keys(D).forEach(function(k){(D[k]||[]).forEach(function(r){if(!Array.isArray(r.em)){var t=(r.em||"").trim(),n=r.n==null?null:Math.min(100,r.n*10);r.em=t?t.split(/\s*,\s*/).filter(Boolean).map(function(w){return {w:w,n:n==null?50:n}}):[];delete r.n}})});
@@ -133,6 +140,14 @@ textarea:focus{border-color:var(--teal3)}
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   var chips=document.getElementById("chips");
   chips.innerHTML=BANK.map(function(w){return '<button type="button" class="chip">'+esc(w)+'</button>'}).join("");
+  var bodyEl=document.getElementById("body");
+  bodyEl.innerHTML=BODY.map(function(w){return '<button type="button" class="chip">'+esc(w)+'</button>'}).join("");
+  bodyEl.addEventListener("click",function(e){
+    var c=e.target.closest(".chip");if(!c)return;if(!D[cur])D[cur]=rows();
+    var i=Math.min(lastRow,D[cur].length-1),v=(D[cur][i].bo||"").trim();
+    if(v.split(/\s*,\s*/).indexOf(c.textContent)<0)D[cur][i].bo=v?v+", "+c.textContent:c.textContent;
+    store();render();
+  });
   var tbl=document.getElementById("tbl");
   function render(){
     if(!D[cur])D[cur]=rows();
