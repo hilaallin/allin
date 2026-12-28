@@ -30,6 +30,8 @@ header h1{font-size:clamp(2rem,6.5vw,2.8rem)}
 .byline{margin:2px 0 0;font-weight:700;color:var(--muted)}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:10px;min-width:0}
 .intro p{margin:0;max-width:68ch}
+.key{background:var(--soft);border-inline-start:4px solid var(--want);border-radius:10px;padding:8px 12px}
+.key b{color:var(--navy)}
 .steps{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin:4px 0 0;padding:0;list-style:none}
 .steps li{background:var(--soft);border-radius:14px;padding:10px 12px;display:grid;gap:2px}
 .steps b{color:var(--navy);font-size:1.05rem}
@@ -97,6 +99,7 @@ footer{color:var(--muted);font-size:.9rem;text-align:center}
 
   <section class="panel intro" aria-label="איך ממלאים">
     <p>סוף שנה הוא זמן טוב לעצור לרגע ולהסתכל על התמונה המלאה. גלגל החיים מחלק את החיים ל-14 תחומים, ובכל תחום שואל שאלה אחת: עד כמה אני שבע/ת רצון ממנו?</p>
+    <p class="key"><b>חשוב:</b> לא מדרגים אם יש לי משהו או אין לי, אלא עד כמה אני שבע/ת רצון ממה שיש לי, או ממה שאין לי. למשל, אפשר שאין לי זוגיות ואני שבע/ת רצון לגמרי מהמצב הזה, ואפשר שיש לי ואני פחות שבע/ת רצון.</p>
     <ol class="steps">
       <li><b>1 · המצוי</b><span>לכל תחום: מה מידת שביעות הרצון שלי היום. 0 זה מרכז הגלגל (בכלל לא), 100 זה הקצה (לגמרי).</span></li>
       <li><b>2 · הרצוי</b><span>לכל תחום: לאן הייתי רוצה להגיע, ועד מתי. לא חייבים 100 בכל תחום.</span></li>
@@ -197,7 +200,7 @@ footer{color:var(--muted);font-size:.9rem;text-align:center}
     if(s!=="all"){
       var isNow=s==="now";
       h+="<h2>"+(isNow?"שלב 1 · המצוי":"שלב 2 · הרצוי")+"</h2>";
-      h+="<p>"+(isNow?"מה מידת שביעות הרצון שלי היום מכל תחום? 0 בכלל לא, 100 לגמרי.":"לאן הייתי רוצה להגיע בכל תחום? לפעמים 70 זה בדיוק המקום הנכון, ולא צריך 100 בכל דבר.")+"</p>";
+      h+="<p>"+(isNow?"מה מידת שביעות הרצון שלי היום מכל תחום? 0 בכלל לא, 100 לגמרי. לא משנה אם יש לי או אין לי, אלא עד כמה אני שבע/ת רצון מהמצב.":"לאן הייתי רוצה להגיע בכל תחום? לפעמים 70 זה בדיוק המקום הנכון, ולא צריך 100 בכל דבר.")+"</p>";
       h+="<label class=\"date\" for=\"d\">"+(isNow?"נכון לתאריך:":"עד תאריך:")+" <input type=\"date\" id=\"d\" value=\""+esc(isNow?S.dNow:S.dWant)+"\"></label>";
       h+="<div class=\"scale\"><span>0 · בכלל לא</span><span>100 · לגמרי</span></div>";
       for(var i=0;i<N;i++){
