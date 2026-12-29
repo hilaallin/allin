@@ -8,14 +8,17 @@
 :root{
   --bg:#F2F2F2; --surface:#FFFFFF; --ink:#212121; --muted:#5C6B70; --line:#C9D3D6;
   --teal:#2C454C; --teal2:#3B5E68; --teal3:#34778A; --chip:#E6EEF0; --on:#FFFFFF;
+  --neg:#A8442E; --neg-bg:#FBE8E3; --pos:#23784C; --pos-bg:#E2F3E8;
   --font:"Heebo","Segoe UI",Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#141B1D; --surface:#1D2729; --ink:#EEF2F3; --muted:#A9B8BC; --line:#34474C;
-  --teal:#9CC8D3; --teal2:#7FB3C0; --teal3:#6FB7C9; --chip:#243337; --on:#10181A; color-scheme:dark}}
+  --teal:#9CC8D3; --teal2:#7FB3C0; --teal3:#6FB7C9; --chip:#243337; --on:#10181A;
+  --neg:#F0A08C; --neg-bg:#3A2420; --pos:#8FD8AE; --pos-bg:#1C3326; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#141B1D; --surface:#1D2729; --ink:#EEF2F3; --muted:#A9B8BC; --line:#34474C;
-  --teal:#9CC8D3; --teal2:#7FB3C0; --teal3:#6FB7C9; --chip:#243337; --on:#10181A; color-scheme:dark}
+  --teal:#9CC8D3; --teal2:#7FB3C0; --teal3:#6FB7C9; --chip:#243337; --on:#10181A;
+  --neg:#F0A08C; --neg-bg:#3A2420; --pos:#8FD8AE; --pos-bg:#1C3326; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16.5px;line-height:1.45;direction:rtl;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 44px}
@@ -53,6 +56,14 @@ details.pick{border:1px dashed var(--line);border-radius:8px;padding:2px 8px}
 details.pick summary{cursor:pointer;color:var(--teal3);font-weight:700;font-size:.9rem;min-height:36px;display:flex;align-items:center}
 details.pick .pk{display:flex;flex-wrap:wrap;gap:5px;padding:4px 0 8px}
 details.pick .chip{min-height:34px;padding:4px 9px;font-size:.88rem}
+details.pick .grp{font-size:.82rem;font-weight:800;width:100%;margin-top:4px}
+.chip.neg,.em.neg{background:var(--neg-bg);border-color:var(--neg-bg)} .grp.neg,.em.neg b{color:var(--neg)}
+.chip.pos,.em.pos{background:var(--pos-bg);border-color:var(--pos-bg)} .grp.pos,.em.pos b{color:var(--pos)}
+.em.neg input{accent-color:var(--neg)} .em.pos input{accent-color:var(--pos)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:700}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:middle}
+.legend .n{color:var(--neg)} .legend .n::before{background:var(--neg-bg);border:1.5px solid var(--neg)}
+.legend .p{color:var(--pos)} .legend .p::before{background:var(--pos-bg);border:1.5px solid var(--pos)}
 .em{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:6px;background:var(--bg);border-radius:8px;padding:4px 8px}
 .em b{font-weight:700;font-size:.95rem}
 .em input{width:100%;accent-color:var(--teal3);direction:ltr}
@@ -97,6 +108,7 @@ details.pick .chip{min-height:34px;padding:4px 9px;font-size:.88rem}
     <span class="saved" id="saved" role="status">נשמר במכשיר הזה</span>
   </div>
 
+  <div class="legend" aria-hidden="true"><span class="n">לא נעים</span><span class="p">נעים</span></div>
   <div class="tbl" id="tbl"></div>
 
   <div class="actions">
@@ -120,9 +132,11 @@ details.pick .chip{min-height:34px;padding:4px 9px;font-size:.88rem}
   var HINT={th:"מה הדבר הראשון שעבר לך בראש? מה הכי הטריד אותך?"};
   var BANK=["עצב","פחד","בדידות","מרמור","נחיתות","אכזבה","דאגה","דכדוך","לחץ","דחייה","גועל","צער","זעם","בהלה","ייאוש","אשמה","מבוכה","כעס","עצבות","תסכול","פאניקה","חרדה","חרטה","חוסר אונים","קנאה","שנאה","בושה"];
   var BODY=["סחרחורת","ראייה מטושטשת","יובש בפה","תחושת מחנק","דפיקות לב מואצות","לחץ וכאב בחזה","קהות חושים","בחילה / פרפרים בבטן","רעד בגפיים","הזעה","רגליים כבדות"];
+  var BANK_POS=["שמחה","אהבה","הכרת תודה","גאווה","תקווה","שלווה","רוגע","סיפוק","התלהבות","השראה","ביטחון","הקלה","אופטימיות","חמלה","סקרנות","שייכות","קרבה","הנאה","אושר","התרגשות","אמון"];
+  var BODY_POS=["נשימה עמוקה ורגועה","דופק רגוע","שרירים רפויים","כתפיים משוחררות","חום נעים בגוף","קלילות בגוף","אנרגיה וחיוניות","חיוך","התרחבות בחזה","צמרמורת נעימה","יציבות וקרקוע ברגליים"];
   // list columns: words from a bank, each with its own intensity 0-100
-  var LISTS={em:{bank:BANK,bankName:"בנק רגשות",one:"רגש",other:"רגש אחר…",hint:'בוחרים רגש מ"בנק רגשות" שכאן למטה, או כותבים רגש אחר:'},
-             bo:{bank:BODY,bankName:"בנק תגובות גופניות",one:"תגובה",other:"תגובה אחרת…",hint:'בוחרים תגובה מ"בנק תגובות גופניות" שכאן למטה, או כותבים תגובה אחרת:'}};
+  var LISTS={em:{bank:BANK,pos:BANK_POS,bankName:"בנק רגשות",one:"רגש",other:"רגש אחר…",hint:'בוחרים רגש מ"בנק רגשות" שכאן למטה, או כותבים רגש אחר:'},
+             bo:{bank:BODY,pos:BODY_POS,bankName:"בנק תגובות גופניות",one:"תגובה",other:"תגובה אחרת…",hint:'בוחרים תגובה מ"בנק תגובות גופניות" שכאן למטה, או כותבים תגובה אחרת:'}};
   var LS="mood-journal-v1", D={}, cur=today();
   try{var l=JSON.parse(localStorage.getItem(LS)||"null");if(l&&typeof l==="object")D=l}catch(e){}
   function toList(v,n){if(Array.isArray(v))return v;var t=(v||"").trim();return t?t.split(/\s*,\s*/).filter(Boolean).map(function(w){return {w:w,n:n==null?50:n}}):[]}
@@ -147,11 +161,13 @@ details.pick .chip{min-height:34px;padding:4px 9px;font-size:.88rem}
   var OPEN={};
   var tbl=document.getElementById("tbl");
   tbl.addEventListener("toggle",function(e){var d=e.target;if(d.matches&&d.matches("details.pick"))OPEN[d.dataset.p]=d.open},true);
+  function pol(k,w){return LISTS[k].pos.indexOf(w)>=0?"pos":(LISTS[k].bank.indexOf(w)>=0?"neg":"")}
+  function chips(k,arr,cls){return arr.map(function(w){return '<button type="button" class="chip '+cls+'" data-pick="'+k+'" data-w="'+esc(w)+'">'+esc(w)+'</button>'}).join("")}
   function listCell(r,i,k,j){
     var L=LISTS[k],h='<div class="cell"><span class="lab">'+esc(COLS[j])+'</span><div class="ems">';
     if(!r[k].length)h+='<span class="empty">'+esc(L.hint)+'</span>';
-    r[k].forEach(function(x,q){h+='<div class="em"><b>'+esc(x.w)+'</b><input type="range" min="0" max="100" step="10" value="'+x.n+'" data-l="'+k+'" data-q="'+q+'" aria-label="עוצמת '+esc(x.w)+', שורה '+(i+1)+'"><output>'+x.n+'</output><button type="button" data-x="'+k+'" data-q="'+q+'" aria-label="הסרת '+esc(x.w)+'">×</button></div>'});
-    h+='<details class="pick"'+(OPEN[i+k]?" open":"")+' data-p="'+i+k+'"><summary>'+esc(L.bankName)+'</summary><div class="pk">'+L.bank.map(function(w){return '<button type="button" class="chip" data-pick="'+k+'" data-w="'+esc(w)+'">'+esc(w)+'</button>'}).join("")+'</div></details>';
+    r[k].forEach(function(x,q){h+='<div class="em '+pol(k,x.w)+'"><b>'+esc(x.w)+'</b><input type="range" min="0" max="100" step="10" value="'+x.n+'" data-l="'+k+'" data-q="'+q+'" aria-label="עוצמת '+esc(x.w)+', שורה '+(i+1)+'"><output>'+x.n+'</output><button type="button" data-x="'+k+'" data-q="'+q+'" aria-label="הסרת '+esc(x.w)+'">×</button></div>'});
+    h+='<details class="pick"'+(OPEN[i+k]?" open":"")+' data-p="'+i+k+'"><summary>'+esc(L.bankName)+'</summary><div class="pk"><span class="grp neg">לא נעים</span>'+chips(k,L.bank,"neg")+'<span class="grp pos">נעים</span>'+chips(k,L.pos,"pos")+'</div></details>';
     h+='<div class="addem"><input id="a'+i+k+'" data-add="'+k+'" placeholder="'+esc(L.other)+'" aria-label="הוספת '+esc(L.one)+', שורה '+(i+1)+'"><button type="button" data-a="'+k+'">הוספה</button></div></div></div>';
     return h;
   }
