@@ -1,0 +1,154 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>עוצר ומתבונן על הדרך</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Suez+One&display=swap">
+<style>
+/* ALL-IN logo palette (navy, purple, blue on lavender), as in the wheel tool. A calm, phone-first reflection form: three stations (looking back, where I am, looking forward), answers saved on the device, sent to Hila on WhatsApp. ALL-IN teal palette shared with the other tools. */
+:root{
+  --bg:#EEF2FA; --surface:#FFFFFF; --ink:#1E1B45; --muted:#5E5A7E; --line:#DCD9EE; --soft:#F1EEF9;
+  --navy:#213E86; --purple:#6A44A0; --blue:#2F8FC4; --on:#FFFFFF;
+  --font-display:"Suez One","Assistant",Georgia,serif; --font:"Assistant","Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1533; --surface:#18204A; --ink:#EEF0FB; --muted:#ABB0D3; --line:#2E3870; --soft:#141B40;
+  --navy:#C9D6F6; --purple:#C3A3EC; --blue:#7FC6EC; --on:#141030; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1533; --surface:#18204A; --ink:#EEF0FB; --muted:#ABB0D3; --line:#2E3870; --soft:#141B40;
+  --navy:#C9D6F6; --purple:#C3A3EC; --blue:#7FC6EC; --on:#141030; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.55;direction:rtl;
+  padding:20px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:720px;margin-inline:auto;display:grid;gap:18px}
+header h1{font-family:var(--font-display);font-weight:400;font-size:clamp(1.8rem,6.5vw,2.4rem);color:var(--navy);margin:0;line-height:1.2}
+header p{margin:8px 0 0;color:var(--muted)}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.meta{grid-template-columns:1fr}}
+label.f{display:grid;gap:4px;font-weight:700;font-size:.95rem;color:var(--navy)}
+input[type=text],input[type=date],textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+textarea{min-height:92px;resize:vertical;line-height:1.5}
+input:focus,textarea:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+section{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--purple);border-radius:16px;padding:16px;display:grid;gap:14px}
+section h2{margin:0;font-family:var(--font-display);font-weight:400;font-size:1.3rem;color:var(--navy);display:flex;gap:10px;align-items:center}
+section h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--purple);color:var(--on);font-family:var(--font);font-weight:800;font-size:1rem;flex:none}
+.sub{margin:-6px 0 0;color:var(--muted);font-size:.95rem}
+.q{display:grid;gap:6px}
+.q span{font-weight:700}
+.q small{color:var(--muted);font-weight:400}
+.scale{display:grid;gap:8px}
+.scale .row{display:flex;align-items:center;gap:12px}
+.scale input[type=range]{flex:1;accent-color:var(--blue);height:32px}
+.scale output{min-width:44px;text-align:center;font-weight:800;font-size:1.3rem;color:var(--navy)}
+.scale .ends{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem}
+.actions{display:grid;gap:10px}
+.btn{font:inherit;font-weight:800;border:0;border-radius:14px;padding:14px 16px;min-height:52px;cursor:pointer}
+.btn.main{background:var(--purple);color:var(--on)}
+.btn.sec{background:var(--soft);color:var(--navy);border:1.5px solid var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{color:var(--muted);font-size:.88rem;text-align:center;margin:0}
+.toast{position:fixed;inset-inline:16px;bottom:18px;margin-inline:auto;max-width:420px;background:var(--navy);color:var(--on);padding:12px 16px;border-radius:12px;text-align:center;font-weight:700;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+footer{text-align:center;color:var(--muted);font-size:.85rem}
+@media print{body{background:#fff;padding:0}.actions,.note,.toast{display:none}section{break-inside:avoid;border-color:#999}textarea{border:1px solid #999;min-height:70px}}
+</style></head><body>
+
+<div class="wrap">
+  <header>
+    <h1>עוצר ומתבונן על הדרך</h1>
+    <p>רגע לעצור באמצע הדרך, להסתכל אחורה על מה שעברנו יחד, ולכוון את ההמשך. אין תשובות נכונות. כתוב בחופשיות, כמה שמתאים לך.</p>
+  </header>
+
+  <div class="meta">
+    <label class="f">שם<input type="text" id="name" autocomplete="name"></label>
+    <label class="f">תאריך<input type="date" id="date"></label>
+  </div>
+
+  <section>
+    <h2><span class="n">1</span>מבט לאחור</h2>
+    <p class="sub">על התהליך שעברנו עד עכשיו</p>
+    <label class="q"><span>עם מה הגעתי לתהליך? מה רציתי שישתנה?</span><textarea data-k="b1"></textarea></label>
+    <label class="q"><span>מה השתנה אצלי מאז שהתחלנו?</span><small>בעבודה, ביחסים עם אחרים, בתחושה, בדרך שבה אני מתנהל</small><textarea data-k="b2"></textarea></label>
+    <label class="q"><span>רגע, שיחה או תובנה שהיו לי משמעותיים במיוחד</span><textarea data-k="b3"></textarea></label>
+    <label class="q"><span>כלי, משפט או הרגל שאני לוקח איתי</span><textarea data-k="b4"></textarea></label>
+    <label class="q"><span>מה היה פחות מועיל, או מה הייתי רוצה שיהיה אחרת?</span><textarea data-k="b5"></textarea></label>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>איפה אני היום</h2>
+    <div class="scale">
+      <span style="font-weight:700">עד כמה התקדמתי לעבר המטרות שהצבתי בתחילת הדרך?</span>
+      <div class="row"><input type="range" id="prog" min="1" max="10" step="1" value="5" aria-label="התקדמות מ-1 עד 10"><output id="progOut">5</output></div>
+      <div class="ends"><span>1 · עוד בתחילת הדרך</span><span>10 · השגתי</span></div>
+    </div>
+    <label class="q"><span>מילה אחת שמתארת אותי היום</span><input type="text" data-k="w1"></label>
+    <label class="q"><span>במה אני גאה בעצמי?</span><textarea data-k="w2"></textarea></label>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>מבט קדימה</h2>
+    <p class="sub">המטרות שלי להמשך</p>
+    <label class="q"><span>מה המטרות שלי להמשך הדרך?</span><textarea data-k="f1"></textarea></label>
+    <label class="q"><span>מה הייתי רוצה שיהיה אחרת בעוד שלושה חודשים?</span><textarea data-k="f2"></textarea></label>
+    <label class="q"><span>איך אדע שהצלחתי? מה אראה, אשמע או ארגיש?</span><textarea data-k="f3"></textarea></label>
+    <label class="q"><span>במה הייתי רוצה שנתמקד בפגישות הבאות?</span><textarea data-k="f4"></textarea></label>
+    <label class="q"><span>מה אני צריך ממך כדי להמשיך להתקדם?</span><textarea data-k="f5"></textarea></label>
+    <label class="q"><span>משהו נוסף שחשוב לי לשתף</span><textarea data-k="f6"></textarea></label>
+  </section>
+
+  <div class="actions">
+    <button class="btn main" id="wa">שליחה להילה בווטסאפ</button>
+    <div class="two">
+      <button class="btn sec" id="copy">העתקת התשובות</button>
+      <button class="btn sec" id="print">הדפסה / PDF</button>
+    </div>
+    <p class="note">מה שאתה כותב נשמר רק אצלך במכשיר, עד שתבחר לשלוח.</p>
+  </div>
+
+  <footer>הילה דז'אלצקי · יועצת ארגונית · ALL-IN</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  var KEY='allin-reflect-m-v1', $=function(s){return document.querySelector(s)};
+  var fields=[].slice.call(document.querySelectorAll('[data-k]'));
+  var state={};
+  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){state={}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+  fields.forEach(function(el){ if(state[el.dataset.k]) el.value=state[el.dataset.k];
+    el.addEventListener('input',function(){state[el.dataset.k]=el.value;save()}); });
+  var nm=$('#name'), dt=$('#date'), pr=$('#prog'), po=$('#progOut');
+  nm.value=state.name||''; dt.value=state.date||new Date().toISOString().slice(0,10);
+  if(state.prog){pr.value=state.prog} po.textContent=pr.value;
+  nm.addEventListener('input',function(){state.name=nm.value;save()});
+  dt.addEventListener('input',function(){state.date=dt.value;save()});
+  pr.addEventListener('input',function(){po.textContent=pr.value;state.prog=pr.value;save()});
+
+  function fmtDate(v){if(!v)return'';var p=v.split('-');return p[2]+'.'+p[1]+'.'+p[0]}
+  function build(){
+    var out=['עוצר ומתבונן על הדרך'];
+    if(nm.value.trim()) out.push('שם: '+nm.value.trim());
+    out.push('תאריך: '+fmtDate(dt.value));
+    [].slice.call(document.querySelectorAll('section')).forEach(function(sec){
+      out.push('','*'+sec.querySelector('h2').textContent.replace(/^\d/,'').trim()+'*');
+      if(sec.querySelector('#prog')) out.push('התקדמות לעבר המטרות: '+pr.value+' מתוך 10');
+      sec.querySelectorAll('[data-k]').forEach(function(el){
+        var v=el.value.trim(); if(!v) return;
+        var q=el.closest('label').querySelector('span').textContent;
+        out.push(q, v, '');
+      });
+    });
+    return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  }
+  function toast(t){var x=$('#toast');x.textContent=t;x.classList.add('on');setTimeout(function(){x.classList.remove('on')},2200)}
+  $('#wa').addEventListener('click',function(){
+    window.open('https://wa.me/972522802055?text='+encodeURIComponent(build()),'_blank','noopener');
+  });
+  $('#copy').addEventListener('click',function(){
+    var t=build();
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('התשובות הועתקו')},function(){toast('לא הצלחתי להעתיק')})}
+    else toast('לא הצלחתי להעתיק');
+  });
+  $('#print').addEventListener('click',function(){window.print()});
+})();
+</script>
+</body></html>
